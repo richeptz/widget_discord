@@ -90,6 +90,19 @@ def check(label, ok, detail=''):
 
 
 try:
+    # เครื่องจำลองที่เพิ่งบูตอาจขึ้น "Pixel Launcher isn't responding" ให้รอจนนิ่งก่อนติดตั้งแอป
+    calm = 0
+    for _ in range(20):
+        adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
+        if any("responding" in t for t in texts()):
+            log.append('launcher not responding before install')
+            tap('^wait$', 1)
+            calm = 0
+        else:
+            calm += 1
+        if calm == 4:
+            break
+        time.sleep(4)
     log.append(adb('install', '-r', APK).decode())
     adb('logcat', '-c')
     adb('shell', 'am', 'start', '-W', '-n', 'io.github.richeptz.sixam/.MainActivity')
@@ -127,6 +140,7 @@ except Exception as e:
     check('script', False, repr(e))
 finally:
     crash = adb('logcat', '-d', '-s', '6AM:*', 'AndroidRuntime:E', 'AppWidgetHostView:*', 'RemoteViews:*').decode('utf8', 'replace')
+    check('launcher ok after install', not any('responding' in t for t in texts()))
     check('no crash', 'FATAL EXCEPTION' not in crash)
     with open(f'{OUT}/result.txt', 'w') as f:
         f.write('\n'.join(log) + '\n\n' + crash[-8000:])
