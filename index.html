@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>6AM</title>
+<meta name="description" content="เช็กว่าใครออนไลน์อยู่ในเซิร์ฟเวอร์ Discord 6AM">
+<meta name="robots" content="noindex">
+
+<!-- PWA -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="6AM">
+<meta name="application-name" content="6AM">
+<meta name="theme-color" content="#0F1012">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27512%27%20height%3D%27512%27%20viewBox%3D%270%200%20512%20512%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27s%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%231B2145%27%2F%3E%3Cstop%20offset%3D%27.62%27%20stop-color%3D%27%236B4A7E%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23FF9F5C%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20fill%3D%27%230F1012%27%2F%3E%3Crect%20width%3D%27512%27%20height%3D%27316%27%20fill%3D%27url(%23s)%27%2F%3E%3Cpath%20d%3D%27M150%20316a106%20106%200%200%201%20212%200z%27%20fill%3D%27%23FFE3B3%27%2F%3E%3Cg%20fill%3D%27%23FFB877%27%3E%3Crect%20x%3D%27166%27%20y%3D%27344%27%20width%3D%27180%27%20height%3D%2716%27%20rx%3D%278%27%2F%3E%3Crect%20x%3D%27206%27%20y%3D%27380%27%20width%3D%27100%27%20height%3D%2716%27%20rx%3D%278%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%226AM%20Online%22%2C%22short_name%22%3A%226AM%22%2C%22description%22%3A%22%E0%B9%80%E0%B8%8A%E0%B9%87%E0%B8%81%E0%B8%A7%E0%B9%88%E0%B8%B2%E0%B9%83%E0%B8%84%E0%B8%A3%E0%B8%AD%E0%B8%AD%E0%B8%99%E0%B9%84%E0%B8%A5%E0%B8%99%E0%B9%8C%E0%B8%AD%E0%B8%A2%E0%B8%B9%E0%B9%88%E0%B9%83%E0%B8%99%20Discord%206AM%22%2C%22lang%22%3A%22th%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%230F1012%22%2C%22theme_color%22%3A%22%230F1012%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2527http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2527%2520width%253D%2527512%2527%2520height%253D%2527512%2527%2520viewBox%253D%25270%25200%2520512%2520512%2527%253E%253Cdefs%253E%253ClinearGradient%2520id%253D%2527s%2527%2520x1%253D%25270%2527%2520y1%253D%25270%2527%2520x2%253D%25270%2527%2520y2%253D%25271%2527%253E%253Cstop%2520offset%253D%25270%2527%2520stop-color%253D%2527%25231B2145%2527%252F%253E%253Cstop%2520offset%253D%2527.62%2527%2520stop-color%253D%2527%25236B4A7E%2527%252F%253E%253Cstop%2520offset%253D%25271%2527%2520stop-color%253D%2527%2523FF9F5C%2527%252F%253E%253C%252FlinearGradient%253E%253C%252Fdefs%253E%253Crect%2520width%253D%2527512%2527%2520height%253D%2527512%2527%2520fill%253D%2527%25230F1012%2527%252F%253E%253Crect%2520width%253D%2527512%2527%2520height%253D%2527316%2527%2520fill%253D%2527url(%2523s)%2527%252F%253E%253Cpath%2520d%253D%2527M150%2520316a106%2520106%25200%25200%25201%2520212%25200z%2527%2520fill%253D%2527%2523FFE3B3%2527%252F%253E%253Cg%2520fill%253D%2527%2523FFB877%2527%253E%253Crect%2520x%253D%2527166%2527%2520y%253D%2527344%2527%2520width%253D%2527180%2527%2520height%253D%252716%2527%2520rx%253D%25278%2527%252F%253E%253Crect%2520x%253D%2527206%2527%2520y%253D%2527380%2527%2520width%253D%2527100%2527%2520height%253D%252716%2527%2520rx%253D%25278%2527%252F%253E%253C%252Fg%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%5D%7D">
+
+<style>
+  :root {
+    --bg: #0F1012;
+    --glass: rgba(255, 255, 255, .065);
+    --glass-edge: rgba(255, 255, 255, .09);
+    --line: rgba(255, 255, 255, .07);
+    --text: #F4F5F7;
+    --muted: #A3A8B3;
+    --online: #3DD68C;
+    --idle: #F7C948;
+    --dnd: #F2555A;
+    --radius: 24px;
+    --gutter: 16px;
+  }
+
+  *, ::before, ::after { box-sizing: border-box; margin: 0; }
+
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+
+  body {
+    min-height: 100dvh;
+    color: var(--text);
+    font: 400 16px/1.45 "One UI Sans", SamsungOne, "SamsungOneUI", Roboto, "Noto Sans Thai", system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  }
+
+  /* แสงเช้าจางๆ ด้านหลัง ให้การ์ดกระจกมีอะไรให้โปร่งผ่าน */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(90% 34% at 78% 0%, rgba(255, 159, 92, .22), transparent 70%),
+      radial-gradient(80% 40% at 0% 26%, rgba(92, 108, 214, .16), transparent 70%),
+      var(--bg);
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding-left: max(var(--gutter), env(safe-area-inset-left));
+    padding-right: max(var(--gutter), env(safe-area-inset-right));
+  }
+
+  /* ---------- Header ---------- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: calc(20px + env(safe-area-inset-top)) 0 14px;
+    border-bottom: 1px solid transparent;
+    transition: background-color .2s, border-color .2s;
+  }
+  header.scrolled {
+    background: rgba(15, 16, 18, .78);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    border-color: var(--line);
+  }
+  .bar { display: flex; align-items: center; gap: 12px; }
+  .title { flex: 1; min-width: 0; padding-left: 8px; }
+  .title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+  h1 {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.02em;
+    overflow-wrap: anywhere;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 13px 5px 11px;
+    border-radius: 99px;
+    background: rgba(61, 214, 140, .14);
+    color: #8BEBBB;
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .pill::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--online);
+  }
+  .updated {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #refresh {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .1);
+    color: var(--text);
+    cursor: pointer;
+    transition: transform .15s, background-color .15s;
+  }
+  #refresh:active { transform: scale(.92); background: rgba(255, 255, 255, .18); }
+  #refresh:focus-visible { outline: 3px solid #8FB4FF; outline-offset: 3px; }
+  #refresh svg { width: 24px; height: 24px; }
+  #refresh[aria-busy="true"] svg { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- Sections ---------- */
+  section { margin-top: 24px; }
+  h2 {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 8px 10px;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  h2 span { font-variant-numeric: tabular-nums; }
+
+  .card {
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--radius);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    overflow: hidden;
+  }
+  .card + .card { margin-top: 12px; }
+  .empty { padding: 20px; color: var(--muted); }
+
+  #error {
+    margin-top: 16px;
+    padding: 14px 20px;
+    border-color: rgba(242, 85, 90, .4);
+    background: rgba(242, 85, 90, .13);
+    color: #FFC9CB;
+    font-size: 15px;
+  }
+
+  /* ---------- Voice ---------- */
+  .room { padding: 16px 20px 18px; }
+  .room-head { display: flex; align-items: center; gap: 10px; }
+  .room-head svg { flex: none; width: 22px; height: 22px; color: var(--online); }
+  .room h3 { flex: 1; min-width: 0; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+  .room-count { color: var(--muted); font-size: 14px; white-space: nowrap; }
+  .people { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding: 0; list-style: none; }
+  .people li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    padding: 5px 16px 5px 5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, .08);
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .people .avatar { --size: 34px; --dot: 15px; }
+
+  /* ---------- Members ---------- */
+  .list { padding: 6px 0; list-style: none; }
+  .member { position: relative; display: flex; align-items: center; gap: 16px; padding: 12px 20px; }
+  .member + .member::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 84px;
+    right: 20px;
+    height: 1px;
+    background: var(--line);
+  }
+  .info { flex: 1; min-width: 0; }
+  .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .member .name { font-size: 17px; font-weight: 600; }
+  .game {
+    display: inline-block;
+    max-width: 100%;
+    margin-top: 4px;
+    padding: 2px 10px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, .1);
+    color: #C3C7D0;
+    font-size: 13px;
+    vertical-align: top;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .state { flex: none; color: var(--muted); font-size: 13px; }
+
+  .avatar { --size: 48px; --dot: 18px; position: relative; flex: none; width: var(--size); height: var(--size); }
+  .avatar img, .avatar .initial {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #2B2E36;
+    color: var(--text);
+    font-weight: 700;
+  }
+  .avatar::after {
+    content: "";
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: var(--dot);
+    height: var(--dot);
+    border: 3px solid #1D1E21;
+    border-radius: 50%;
+    background: var(--c, #80848E);
+  }
+  .online { --c: var(--online); }
+  .idle { --c: var(--idle); }
+  .dnd { --c: var(--dnd); }
+
+  .bots { opacity: .72; }
+
+  [hidden] { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #refresh[aria-busy="true"] svg { animation-duration: 2.4s; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header id="header">
+  <div class="wrap bar">
+    <div class="title">
+      <div class="title-row">
+        <h1 id="server">6AM</h1>
+        <span class="pill" id="count" hidden></span>
+      </div>
+      <p class="updated" id="updated" role="status">กำลังโหลด…</p>
+    </div>
+    <button id="refresh" type="button" aria-label="รีเฟรชข้อมูล">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.7"/><path d="M20 3.5v5.2h-5.2"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="card" id="error" role="alert" hidden></p>
+
+  <div id="content" hidden>
+    <section>
+      <h2>ห้องเสียง <span id="voiceCount"></span></h2>
+      <div id="voice"></div>
+    </section>
+    <section>
+      <h2>คนออนไลน์ <span id="memberCount"></span></h2>
+      <div id="members"></div>
+    </section>
+    <section class="bots" id="botSection">
+      <h2>บอท <span id="botCount"></span></h2>
+      <div id="bots"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+'use strict';
+
+const API = 'https://discord.com/api/guilds/1488832473503891488/widget.json';
+const STORE = '6am-widget';
+const STALE_MS = 60 * 1000;          // กลับมาเปิดแอปหลังเกินเวลานี้จะดึงข้อมูลใหม่เอง
+const STATUS = {
+  online: { label: 'ออนไลน์', order: 0 },
+  dnd:    { label: 'ห้ามรบกวน', order: 1 },
+  idle:   { label: 'ไม่อยู่', order: 2 },
+};
+
+const $ = id => document.getElementById(id);
+let loading = false;
+let lastSuccess = 0;
+
+/* ---------- ตัวช่วยสร้าง element (ใช้ textContent เสมอ ชื่อผู้ใช้จึงแทรก HTML ไม่ได้) ---------- */
+function el(tag, className, ...children) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  node.append(...children);
+  return node;
+}
+
+function avatar(member) {
+  const box = el('div', 'avatar ' + (STATUS[member.status] ? member.status : ''));
+  const initial = () => el('div', 'initial', (Array.from(member.username)[0] || '?').toUpperCase());
+  if (!/^https:\/\//.test(member.avatar_url || '')) {
+    box.append(initial());
+    return box;
+  }
+  const img = el('img');
+  img.alt = '';
+  img.decoding = 'async';
+  img.referrerPolicy = 'no-referrer';
+  img.onerror = () => img.replaceWith(initial());
+  img.src = member.avatar_url;
+  box.append(img);
+  return box;
+}
+
+function voiceIcon() {
+  const t = document.createElement('template');
+  t.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M18 6.5a8.5 8.5 0 0 1 0 11"/></svg>';
+  return t.content.firstChild;
+}
+
+/* "LunaBot", "Music BOT", "helper bot" = บอท แต่ "Abbott", "Bottle" ไม่ใช่ */
+const isBot = m => /(Bot|BOT|bot)(?![a-z])/.test(m.username);
+
+const byStatusThenName = (a, b) =>
+  (STATUS[a.status]?.order ?? 9) - (STATUS[b.status]?.order ?? 9) ||
+  a.username.localeCompare(b.username, 'th');
+
+/* ---------- แสดงผล ---------- */
+function roomCard(name, people) {
+  const list = el('ul', 'people', ...people.map(m =>
+    el('li', '', avatar(m), el('span', 'name', m.username))));
+  return el('div', 'card room',
+    el('div', 'room-head', voiceIcon(), el('h3', '', name), el('span', 'room-count', people.length + ' คน')),
+    list);
+}
+
+function memberList(people) {
+  return el('ul', 'card list', ...people.map(m => {
+    const info = el('div', 'info', el('div', 'name', m.username));
+    if (m.game?.name) info.append(el('span', 'game', m.game.name));
+    return el('li', 'member', avatar(m), info,
+      el('span', 'state', STATUS[m.status]?.label ?? m.status ?? ''));
+  }));
+}
+
+function render(data) {
+  const members = (data.members || []).filter(m => m && m.username).sort(byStatusThenName);
+  const people = members.filter(m => !isBot(m));
+  const bots = members.filter(isBot);
+
+  $('server').textContent = data.name || '6AM';
+  $('count').textContent = (data.presence_count ?? members.length) + ' Online';
+  $('count').hidden = false;
+
+  const inVoice = people.filter(m => m.channel_id);
+  const channels = [...(data.channels || [])].sort((a, b) => a.position - b.position);
+  const known = new Set(channels.map(c => c.id));
+  const rooms = channels
+    .map(c => [c.name, inVoice.filter(m => m.channel_id === c.id)])
+    .concat([['ห้องส่วนตัว', inVoice.filter(m => !known.has(m.channel_id))]])
+    .filter(([, list]) => list.length);
+
+  $('voiceCount').textContent = inVoice.length ? inVoice.length + ' คน' : '';
+  $('voice').replaceChildren(...(rooms.length
+    ? rooms.map(([name, list]) => roomCard(name, list))
+    : [el('p', 'card empty', 'ไม่มีคนในห้องเสียง')]));
+
+  $('memberCount').textContent = people.length ? people.length + ' คน' : '';
+  $('members').replaceChildren(people.length
+    ? memberList(people)
+    : el('p', 'card empty', 'ตอนนี้ยังไม่มีใครออนไลน์'));
+
+  $('botSection').hidden = !bots.length;
+  $('botCount').textContent = bots.length;
+  $('bots').replaceChildren(...(bots.length ? [memberList(bots)] : []));
+
+  $('content').hidden = false;
+}
+
+function showTime(ms) {
+  const d = new Date(ms);
+  const time = d.toLocaleTimeString('en-GB');
+  const sameDay = d.toDateString() === new Date().toDateString();
+  const day = sameDay ? '' : d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ' ';
+  $('updated').textContent = 'อัปเดตเมื่อ ' + day + time;
+}
+
+function showError(message) {
+  $('error').textContent = message || '';
+  $('error').hidden = !message;
+}
+
+/* ---------- ดึงข้อมูล ---------- */
+async function fetchWidget() {
+  // Discord แคชคำตอบไว้ 5 นาที จึงต้องใส่ ?t= เพื่อให้ได้ข้อมูลล่าสุดจริง
+  const res = await fetch(API + '?t=' + Date.now(), {
+    cache: 'no-store',
+    credentials: 'omit',
+    signal: AbortSignal.timeout(12000),
+  });
+  if (res.status === 429) throw new Error('กดถี่เกินไป Discord ขอให้พักก่อน รอสักครู่แล้วลองใหม่');
+  if (res.status === 403) throw new Error('เซิร์ฟเวอร์ปิด Widget อยู่ เปิดได้ที่ Server Settings > Widget ใน Discord');
+  if (!res.ok) throw new Error('Discord ตอบกลับผิดปกติ (รหัส ' + res.status + ') ลองกดรีเฟรชอีกครั้ง');
+  return res.json();
+}
+
+async function refresh() {
+  if (loading) return;
+  loading = true;
+  $('refresh').setAttribute('aria-busy', 'true');
+  const minSpin = new Promise(done => setTimeout(done, 600));
+  try {
+    const data = await fetchWidget();
+    lastSuccess = Date.now();
+    render(data);
+    showTime(lastSuccess);
+    showError('');
+    try { localStorage.setItem(STORE, JSON.stringify({ at: lastSuccess, data })); } catch {}
+  } catch (err) {
+    const network = err instanceof TypeError || err.name === 'TimeoutError' || err.name === 'AbortError';
+    showError(network ? 'เชื่อมต่อ Discord ไม่ได้ เช็กอินเทอร์เน็ตแล้วกดรีเฟรชอีกครั้ง' : err.message);
+    if (!lastSuccess) $('updated').textContent = 'ยังไม่มีข้อมูล';
+  } finally {
+    await minSpin;
+    $('refresh').removeAttribute('aria-busy');
+    loading = false;
+  }
+}
+
+/* ---------- เริ่มทำงาน ---------- */
+try {
+  // แสดงข้อมูลครั้งก่อนทันทีระหว่างรอโหลด
+  const saved = JSON.parse(localStorage.getItem(STORE));
+  if (saved) { render(saved.data); showTime(saved.at); lastSuccess = saved.at; }
+} catch {}
+
+$('refresh').addEventListener('click', refresh);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && Date.now() - lastSuccess > STALE_MS) refresh();
+});
+addEventListener('scroll', () => $('header').classList.toggle('scrolled', scrollY > 8), { passive: true });
+refresh();
+
+/* ---------- Manifest: เติม URL จริงของเว็บและไอคอน PNG (Android บางรุ่นไม่รับไอคอน SVG) ---------- */
+(async () => {
+  if (!location.protocol.startsWith('http')) return;
+  const link = document.querySelector('link[rel="manifest"]');
+  const manifest = await (await fetch(link.href)).json();
+  const img = new Image();
+  img.src = document.querySelector('link[rel="icon"]').href;
+  await img.decode();
+  const png = size => {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    c.getContext('2d').drawImage(img, 0, 0, size, size);
+    return c.toDataURL('image/png');
+  };
+  const page = location.origin + location.pathname;
+  const p192 = png(192), p512 = png(512);
+  Object.assign(manifest, {
+    id: page, start_url: page, scope: new URL('./', page).href,
+    icons: [
+      { src: p192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: p512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: p512, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ],
+  });
+  link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+  const touch = el('link');
+  touch.rel = 'apple-touch-icon';
+  touch.href = p192;
+  document.head.append(touch);
+})().catch(err => console.warn('manifest:', err));
+</script>
+</body>
+</html>
