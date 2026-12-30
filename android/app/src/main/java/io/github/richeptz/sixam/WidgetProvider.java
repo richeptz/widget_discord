@@ -7,17 +7,28 @@ import android.content.Intent;
 
 public class WidgetProvider extends AppWidgetProvider {
     static final String ACTION_REFRESH = "io.github.richeptz.sixam.REFRESH";
+    static final String ACTION_TOGGLE = "io.github.richeptz.sixam.TOGGLE";
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        if (ACTION_REFRESH.equals(intent.getAction())) runRefresh(context);
-        else super.onReceive(context, intent);
+        Context app = context.getApplicationContext();
+        if (ACTION_REFRESH.equals(intent.getAction())) {
+            inBackground(() -> Repo.refresh(app));
+        } else if (ACTION_TOGGLE.equals(intent.getAction())) {
+            Widget.setExpanded(app, !Widget.isExpanded(app));
+            inBackground(() -> Widget.draw(app));
+        } else {
+            super.onReceive(context, intent);
+        }
     }
 
+    /** ระบบเรียกตอนวาง widget, เปิดเครื่อง หรืออัปเดตแอป (ไม่ได้เรียกตามเวลา ดู updatePeriodMillis) */
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
-        RefreshJob.schedule(context);
-        runRefresh(context);
+        Context app = context.getApplicationContext();
+        Widget.setExpanded(app, false);
+        RefreshJob.schedule(app);
+        inBackground(() -> Repo.refresh(app));
     }
 
     @Override
@@ -25,12 +36,11 @@ public class WidgetProvider extends AppWidgetProvider {
         RefreshJob.cancel(context);
     }
 
-    private void runRefresh(Context context) {
-        Context app = context.getApplicationContext();
+    private void inBackground(Runnable work) {
         PendingResult pending = goAsync();
         new Thread(() -> {
             try {
-                Widget.refresh(app);
+                work.run();
             } finally {
                 pending.finish();
             }

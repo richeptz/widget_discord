@@ -28,7 +28,7 @@ public class RefreshJob extends JobService {
     public boolean onStartJob(JobParameters params) {
         new Thread(() -> {
             try {
-                Widget.refresh(getApplicationContext());
+                Repo.refresh(getApplicationContext());
             } finally {
                 jobFinished(params, false);
             }

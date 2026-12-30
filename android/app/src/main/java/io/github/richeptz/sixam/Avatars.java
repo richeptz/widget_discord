@@ -14,7 +14,6 @@ import android.graphics.Shader;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -27,26 +26,28 @@ import java.util.concurrent.TimeUnit;
 final class Avatars {
     private Avatars() {}
 
-    static List<Bitmap> load(Context context, List<Widget.Member> members, int size, boolean download) {
-        File dir = new File(context.getCacheDir(), "avatars");
-        dir.mkdirs();
-        if (download) fetchMissing(dir, members);
-        List<Bitmap> out = new ArrayList<>();
-        for (Widget.Member m : members) {
-            File f = file(dir, m);
-            out.add(paint(f.exists() ? BitmapFactory.decodeFile(f.getPath()) : null, m, size));
-        }
-        return out;
+    /** อ่านจากแคชในเครื่องเท่านั้น ถ้าไม่มีรูปจะใช้ตัวอักษรแรกของชื่อ */
+    static Bitmap load(Context context, Guild.Member m, int size) {
+        File f = file(dir(context), m);
+        return paint(f.exists() ? BitmapFactory.decodeFile(f.getPath()) : null, m, size);
     }
 
-    private static File file(File dir, Widget.Member m) {
+    private static File dir(Context context) {
+        File dir = new File(context.getCacheDir(), "avatars");
+        dir.mkdirs();
+        return dir;
+    }
+
+    private static File file(File dir, Guild.Member m) {
         return new File(dir, UUID.nameUUIDFromBytes(m.avatarUrl.getBytes()).toString());
     }
 
-    private static void fetchMissing(File dir, List<Widget.Member> members) {
+    /** โหลดเฉพาะรูปที่ยังไม่มี และลบรูปเก่าที่ไม่ใช้แล้ว */
+    static void download(Context context, List<Guild.Member> members) {
+        File dir = dir(context);
         Set<String> wanted = new HashSet<>();
         ExecutorService pool = Executors.newFixedThreadPool(6);
-        for (Widget.Member m : members) {
+        for (Guild.Member m : members) {
             File f = file(dir, m);
             if (!wanted.add(f.getName()) || f.exists() || m.avatarUrl.isEmpty()) continue;
             pool.execute(() -> {
@@ -70,7 +71,7 @@ final class Avatars {
         if (old != null) for (File f : old) if (f.lastModified() < weekAgo) f.delete();
     }
 
-    private static Bitmap paint(Bitmap source, Widget.Member m, int size) {
+    private static Bitmap paint(Bitmap source, Guild.Member m, int size) {
         Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(out);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);

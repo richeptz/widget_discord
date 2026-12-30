@@ -16,18 +16,20 @@ def png(name, top, bottom, n=128):
                 + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))
 
 
-def write_data(extra=0):
+def write_data(extra=0, private=False):
     people = [
-        dict(username='Mango', status='online', game={'name': 'Path of Exile 2'}, avatar_url=f'{BASE}/a.png', channel_id='1'),
-        dict(username='มะลิ', status='idle', avatar_url=f'{BASE}/b.png', channel_id='1'),
-        dict(username='Abbott', status='dnd', avatar_url=f'{BASE}/missing.png', channel_id='404'),
-        dict(username='A very long display name that must not wrap', status='online', avatar_url=f'{BASE}/a.png',
+        dict(username='Mango', status='online', game={'name': 'Path of Exile 2'}, avatar_url=f'{BASE}/a.png', channel_id='101'),
+        dict(username='มะลิ', status='idle', avatar_url=f'{BASE}/b.png', channel_id='101'),
+        dict(username='Abbott', status='online', avatar_url=f'{BASE}/missing.png', game={'name': 'Heartopia'}),
+        dict(username='Zed with a very long display name that must not wrap', status='dnd', avatar_url=f'{BASE}/a.png',
              game={'name': 'A game with an extremely long title: Deluxe Edition'}),
-        dict(username='TestBot', status='online', avatar_url=f'{BASE}/b.png', channel_id='1'),
-    ] + [dict(username=f'User{i:02}', status='idle', avatar_url=f'{BASE}/{"ab"[i % 2]}.png') for i in range(extra)]
+        dict(username='TestBot', status='online', avatar_url=f'{BASE}/b.png', channel_id='101'),
+    ] + [dict(username=f'User{i:02}', status='idle', avatar_url=f'{BASE}/{"ab"[i % 2]}.png',
+              **({'channel_id': '999'} if private and i == 0 else {})) for i in range(extra)]
     with open(f'{WWW}/widget.json', 'w') as f:
         json.dump(dict(name='6AM', presence_count=len(people), channels=[
-            dict(id='2', name='Empty room', position=2), dict(id='1', name='Heartopia', position=1)], members=people), f)
+            dict(id='103', name='ห้องพักผ่อน', position=3), dict(id='101', name='Heartopia', position=1),
+            dict(id='102', name='ห้องนั่งเล่น', position=2)], members=people), f)
 
 
 def adb(*a):
@@ -106,36 +108,74 @@ try:
     log.append(adb('install', '-r', APK).decode())
     adb('logcat', '-c')
     adb('shell', 'am', 'start', '-W', '-n', 'io.github.richeptz.sixam/.MainActivity')
-    time.sleep(3)
+    seen = wait_for('Mango')
+    time.sleep(2)
     shot('1-app')
+    has = lambda want: any(want in t for t in seen)
+    check('app shows rooms', has('Heartopia') and has('ห้องพักผ่อน') and has('Mango'))
+    check('app list starts collapsed', not has('Abbott'))
+    tap('^ออนไลน์ — 4 คน')
+    seen = wait_for('Abbott')
+    check('app list expands', has('Abbott'))
+    shot('2-app-expanded')
+
     check('tap add button', tap('widget ลงหน้าจอหลัก'))
     time.sleep(3)
-    shot('2-dialog')
     check('confirm dialog', tap(r'^add( to home screen| automatically)?$'))
     time.sleep(3)
     adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
     seen = wait_for('Mango')
     time.sleep(2)
-    shot('3-home')
+    seen = texts()
+    shot('3-collapsed')
     log.append('texts: ' + ' | '.join(seen))
-    for want in ('5 Online', 'อัปเดตเมื่อ', 'Heartopia · 2 คน', 'Mango, มะลิ', 'ห้องส่วนตัว', 'คนออนไลน์ · 4 คน'):
-        check(want, any(want in t for t in seen))
+    for want in ('5 Online', 'อัปเดตเมื่อ', 'Heartopia', '2 คน', 'กำลังเล่น Path of Exile 2', 'มะลิ',
+                 'ห้องนั่งเล่น', 'ห้องพักผ่อน', 'ว่าง', 'ออนไลน์ — 4 คน'):
+        check('collapsed: ' + want, has(want))
+    check('one Join per room', seen.count('Join') == 3, str(seen.count('Join')))
+    check('collapsed by default', not has('Abbott'))
 
-    # รีเฟรชแล้วรองรับสมาชิกจำนวนมาก
-    write_data(extra=95)
+    # ขยาย รีเฟรช (ต้องยังขยายอยู่) แล้วย่อกลับ
+    check('tap to expand', tap('^ออนไลน์ — 4 คน'))
+    seen = wait_for('Abbott')
+    check('expanded list', has('Abbott') and has('กำลังเล่น Heartopia'))
+    time.sleep(1)
+    shot('4-expanded')
+    write_data(extra=95, private=True)
     check('tap refresh', tap('^รีเฟรช$'))
     seen = wait_for('100 Online')
-    check('100 members', any('100 Online' in t for t in seen) and any('คนออนไลน์' in t for t in seen))
     time.sleep(2)
-    shot('4-hundred')
+    seen = texts()
+    check('100 members, still expanded', has('100 Online') and has('ออนไลน์ — 99 คน') and has('Abbott'))
+    shot('5-hundred')
+    check('tap to collapse', tap('^ออนไลน์ — 99 คน'))
+    time.sleep(2)
+    seen = texts()
+    check('collapsed again', has('Mango') and not has('Abbott'))
 
-    # เน็ตหลุดต้องยังเห็นข้อมูลเดิม
+    # เน็ตหลุดต้องยังเห็นข้อมูลเดิม และย่อ/ขยายได้โดยไม่ต่อเน็ต
     server.terminate()
     server.wait()
     tap('^รีเฟรช$')
     seen = wait_for('เชื่อมต่อไม่ได้')
-    check('offline message keeps data', any('เชื่อมต่อไม่ได้' in t for t in seen) and any('100 Online' in t for t in seen))
-    shot('5-offline')
+    check('offline message keeps data', has('เชื่อมต่อไม่ได้') and has('100 Online') and has('Mango'))
+    shot('6-offline')
+
+    # Join ต้องเปิดลิงก์ของห้องที่กดจริง
+    for room, channel in (('Heartopia', '101'), ('ห้องนั่งเล่น', '102')):
+        adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
+        time.sleep(2)
+        check(f'tap Join {room}', tap(f'^เข้าห้อง {room}$'))
+        time.sleep(4)
+        opened = adb('logcat', '-d', '-s', '6AM:I').decode('utf8', 'replace')
+        url = f'https://discord.com/channels/1488832473503891488/{channel}'
+        check(f'Join opens {url}', re.search(re.escape(url) + r'\s*$', opened, re.M) is not None)
+        top = adb('shell', 'dumpsys', 'activity', 'activities').decode('utf8', 'replace')
+        top = (re.search(r'topResumedActivity=.*', top) or ['?'])[0]
+        check('another app came to the front', 'launcher' not in top.lower() and 'sixam' not in top, top[:120])
+    shot('7-join')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
+    time.sleep(2)
 except Exception as e:
     check('script', False, repr(e))
 finally:

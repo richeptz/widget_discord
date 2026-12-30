@@ -1,21 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">6AM</string>
-    <string name="widget_name">6AM ออนไลน์</string>
-    <string name="widget_desc">ใครออนไลน์และใครอยู่ห้องเสียงในเซิร์ฟเวอร์ 6AM</string>
+    <string name="widget_name">6AM ห้องเสียง</string>
+    <string name="widget_desc">ใครอยู่ห้องเสียงไหนและใครออนไลน์ในเซิร์ฟเวอร์ 6AM</string>
     <string name="refresh">รีเฟรช</string>
     <string name="loading">กำลังโหลด…</string>
+    <string name="join">Join</string>
+    <string name="voice_channels">ห้องเสียง</string>
     <string name="add_widget">เพิ่ม widget ลงหน้าจอหลัก</string>
-    <string name="intro">แอปนี้มีไว้สำหรับ widget บนหน้าจอหลัก กดปุ่มด้านล่างเพื่อเพิ่ม หรือแตะค้างที่หน้าจอหลัก เลือกวิดเจ็ต แล้วหา 6AM</string>
+    <string name="open_failed">เปิด Discord ไม่ได้ ลองติดตั้งแอป Discord ก่อน</string>
     <string name="pin_unsupported">เพิ่มจากตรงนี้ไม่ได้ ให้แตะค้างที่หน้าจอหลักแล้วเลือกวิดเจ็ต</string>
 
+    <!-- โทนสีธีมมืดของ Discord -->
+    <color name="bg_deep">#1E1F22</color>
+    <color name="bg">#2B2D31</color>
+    <color name="card">#313338</color>
+    <color name="control">#3F4248</color>
+    <color name="blurple">#5865F2</color>
+    <color name="green">#23A55A</color>
+    <color name="text">#F2F3F5</color>
+    <color name="muted">#B5BAC1</color>
+    <color name="ripple">#40FFFFFF</color>
     <color name="icon_bg">#BFE3F9</color>
-    <color name="bg">#0F1012</color>
-    <color name="text">#F4F5F7</color>
-    <color name="muted">#A3A8B3</color>
-    <color name="online">#3DD68C</color>
 
     <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:windowBackground">@color/bg_deep</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>
