@@ -66,6 +66,16 @@ def texts():
     return [t for t, *_ in nodes() if t]
 
 
+def to_widget():
+    """หน้าจอหลักเด้งกลับหน้าแรกเมื่อธีมเครื่องเปลี่ยน (เช่น เปิดโหมดประหยัดแบต) ให้เลื่อนกลับไปหน้าที่มี widget"""
+    w, h = (int(x) for x in re.findall(rb'(\d+)x(\d+)', adb('shell', 'wm', 'size'))[-1])
+    for _ in range(4):
+        if any(desc == 'รีเฟรช' for _, desc, *_ in nodes()):
+            return
+        adb('shell', 'input', 'swipe', str(w * 9 // 10), str(h // 2), str(w // 10), str(h // 2), '200')
+        time.sleep(2)
+
+
 def wait_for(pattern, tries=8):
     seen = []
     for _ in range(tries):
@@ -167,6 +177,7 @@ try:
     # กดรีเฟรชแล้วตัวเลขต้องเปลี่ยนจริง ในสภาพที่เจอบนมือถือจริง
     def refresh_shows(label, extra, want=None):
         write_data(extra=extra)
+        to_widget()
         check(f'{label}: tap refresh', tap('^รีเฟรช$'))
         want = want or f'{extra + 5} Online'
         seen = wait_for(want)
@@ -206,6 +217,7 @@ try:
     refresh_shows('back to normal', 95)
 
     # เน็ตหลุดต้องยังเห็นข้อมูลเดิม และย่อ/ขยายได้โดยไม่ต่อเน็ต
+    to_widget()
     server.terminate()
     server.wait()
     tap('^รีเฟรช$')
