@@ -27,4 +27,8 @@
         <item name="android:windowBackground">@color/bg_deep</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
+    <style name="Invisible" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
 </resources>

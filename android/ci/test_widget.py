@@ -175,13 +175,17 @@ try:
     check('collapsed again', has('Mango') and not has('Abbott'))
 
     # กดรีเฟรชแล้วตัวเลขต้องเปลี่ยนจริง ในสภาพที่เจอบนมือถือจริง
-    def refresh_shows(label, extra, want=None):
+    def refresh_shows(label, extra):
         write_data(extra=extra)
         to_widget()
         check(f'{label}: tap refresh', tap('^รีเฟรช$'))
-        want = want or f'{extra + 5} Online'
+        want = f'{extra + 5} Online'
         seen = wait_for(want)
         check(f'{label}: shows {want}', any(want in t for t in seen), ' | '.join(seen[:4]))
+        time.sleep(1)
+        top = adb('shell', 'dumpsys', 'activity', 'activities').decode('utf8', 'replace')
+        top = (re.search(r'topResumedActivity=.*', top) or ['?'])[0]
+        check(f'{label}: back on home screen', 'launcher' in top.lower(), top[:120])
 
     time.sleep(45)
     refresh_shows('app idle in background', 10)
@@ -213,7 +217,7 @@ try:
     adb('shell', 'svc', 'wifi', 'disable')
     adb('shell', 'cmd', 'netpolicy', 'set', 'restrict-background', 'true')
     time.sleep(15)
-    refresh_shows('data saver', 40, 'โหมดประหยัดข้อมูลบล็อกอยู่')
+    refresh_shows('data saver', 40)
     shot('5d-data-saver')
     adb('shell', 'cmd', 'netpolicy', 'set', 'restrict-background', 'false')
     adb('shell', 'svc', 'wifi', 'enable')

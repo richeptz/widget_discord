@@ -6,11 +6,10 @@ import android.app.job.JobScheduler;
 import android.app.job.JobService;
 import android.content.ComponentName;
 import android.content.Context;
-import android.os.SystemClock;
 
 /** รีเฟรชเบื้องหลังทุกราว 15 นาที (ถี่สุดที่ Android อนุญาต) */
 public class RefreshJob extends JobService {
-    private static final int ID = 1, NOW = 2;
+    private static final int ID = 1;
 
     static void schedule(Context context) {
         JobScheduler jobs = context.getSystemService(JobScheduler.class);
@@ -21,12 +20,6 @@ public class RefreshJob extends JobService {
                 .build());
     }
 
-    /** รีเฟรชทันทีครั้งเดียว */
-    static void now(Context context) {
-        context.getSystemService(JobScheduler.class).schedule(
-                new JobInfo.Builder(NOW, new ComponentName(context, RefreshJob.class)).setExpedited(true).build());
-    }
-
     static void cancel(Context context) {
         context.getSystemService(JobScheduler.class).cancel(ID);
     }
@@ -35,11 +28,7 @@ public class RefreshJob extends JobService {
     public boolean onStartJob(JobParameters params) {
         new Thread(() -> {
             try {
-                // งานด่วนได้รับยกเว้นจากโหมดประหยัดแบต แต่ระบบใช้เวลาครู่หนึ่งกว่าจะเปิดเน็ตให้
-                int tries = params.getJobId() == NOW ? 5 : 1;
-                do {
-                    if (tries > 1) SystemClock.sleep(1000);
-                } while (!Repo.refresh(getApplicationContext(), () -> {}) && --tries > 0);
+                Repo.refresh(getApplicationContext(), () -> {});
             } finally {
                 jobFinished(params, false);
             }

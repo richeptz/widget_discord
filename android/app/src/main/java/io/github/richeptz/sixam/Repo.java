@@ -2,7 +2,6 @@ package io.github.richeptz.sixam;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.net.ConnectivityManager;
 import android.util.Log;
 
 import org.json.JSONException;
@@ -12,14 +11,13 @@ import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 
 /** ดึงและเก็บข้อมูลล่าสุด ใช้ร่วมกันทั้ง widget และหน้าแอป */
 final class Repo {
     private static final String TAG = "6AM";
     private static final ReentrantLock FETCH = new ReentrantLock();
-    private static final String OFFLINE = "เชื่อมต่อไม่ได้";
-    private static final String DATA_SAVER = "โหมดประหยัดข้อมูลบล็อกอยู่";
     static volatile boolean loading;
 
     private Repo() {}
@@ -42,11 +40,21 @@ final class Repo {
     /**
      * ดึงข้อมูลใหม่ ถ้ากำลังดึงอยู่แล้วจะไม่ดึงซ้อน
      * แสดงตัวเลขและรายชื่อทันทีที่ได้ แล้วค่อยโหลดรูปโปรไฟล์ตามหลัง (changed ถูกเรียกทุกครั้งที่มีอะไรใหม่ให้แสดง)
-     *
-     * @return false ถ้าต่อเน็ตไม่ได้
      */
-    static boolean refresh(Context context, Runnable changed) {
-        if (!FETCH.tryLock()) return true;
+    static void refresh(Context context, Runnable changed) {
+        if (FETCH.tryLock()) refreshLocked(context, changed);
+    }
+
+    /** ผู้ใช้กดรีเฟรชเอง: ถ้ามีงานเบื้องหลังดึงค้างอยู่ให้รอแล้วดึงใหม่ ไม่ทิ้งการกด */
+    static void refreshNow(Context context) {
+        try {
+            if (FETCH.tryLock(8, TimeUnit.SECONDS)) refreshLocked(context, () -> {});
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private static void refreshLocked(Context context, Runnable changed) {
         String error;
         try {
             loading = true;
@@ -64,7 +72,6 @@ final class Repo {
             Widget.draw(context);
             changed.run();
         }
-        return !OFFLINE.equals(error) && !DATA_SAVER.equals(error);
     }
 
     private static String fetch(Context context) {
@@ -79,15 +86,8 @@ final class Repo {
             return e.code == 429 ? "Discord ขอให้พักก่อน" : e.code == 403 ? "เซิร์ฟเวอร์ปิด Widget อยู่" : "Discord ตอบผิดปกติ " + e.code;
         } catch (IOException | JSONException e) {
             Log.w(TAG, "refresh failed", e);
-            return dataSaverBlocks(context) ? DATA_SAVER : OFFLINE;
+            return "เชื่อมต่อไม่ได้";
         }
-    }
-
-    /** โหมดประหยัดข้อมูลของเครื่องห้ามแอปที่ไม่ได้เปิดอยู่ใช้เน็ตมือถือ */
-    private static boolean dataSaverBlocks(Context context) {
-        ConnectivityManager net = context.getSystemService(ConnectivityManager.class);
-        return net.isActiveNetworkMetered()
-                && net.getRestrictBackgroundStatus() == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED;
     }
 
     static String updatedText(Context context) {

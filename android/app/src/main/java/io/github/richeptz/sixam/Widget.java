@@ -45,7 +45,9 @@ final class Widget {
         root.setTextViewText(R.id.updated, Repo.updatedText(context));
         root.setViewVisibility(R.id.spinner, Repo.loading ? View.VISIBLE : View.GONE);
         root.setViewVisibility(R.id.refresh_icon, Repo.loading ? View.INVISIBLE : View.VISIBLE);
-        root.setOnClickPendingIntent(R.id.refresh, broadcast(context, WidgetProvider.ACTION_REFRESH));
+        root.setOnClickPendingIntent(R.id.refresh, PendingIntent.getActivity(context, 2,
+                new Intent(context, RefreshActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         root.setOnClickPendingIntent(R.id.toggle, broadcast(context, WidgetProvider.ACTION_TOGGLE));
         root.setOnClickPendingIntent(R.id.title, PendingIntent.getActivity(context, 0,
                 new Intent(context, JoinActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
