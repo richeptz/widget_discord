@@ -6,6 +6,7 @@ import android.app.job.JobScheduler;
 import android.app.job.JobService;
 import android.content.ComponentName;
 import android.content.Context;
+import android.os.SystemClock;
 
 /** รีเฟรชเบื้องหลังทุกราว 15 นาที (ถี่สุดที่ Android อนุญาต) */
 public class RefreshJob extends JobService {
@@ -34,7 +35,11 @@ public class RefreshJob extends JobService {
     public boolean onStartJob(JobParameters params) {
         new Thread(() -> {
             try {
-                Repo.refresh(getApplicationContext(), () -> {});
+                // งานด่วนได้รับยกเว้นจากโหมดประหยัดแบต แต่ระบบใช้เวลาครู่หนึ่งกว่าจะเปิดเน็ตให้
+                int tries = params.getJobId() == NOW ? 5 : 1;
+                do {
+                    if (tries > 1) SystemClock.sleep(1000);
+                } while (!Repo.refresh(getApplicationContext(), () -> {}) && --tries > 0);
             } finally {
                 jobFinished(params, false);
             }

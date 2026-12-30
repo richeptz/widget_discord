@@ -203,6 +203,10 @@ try:
     log.append('battery saver: ' + adb('shell', 'settings', 'get', 'global', 'low_power').decode().strip())
     refresh_shows('battery saver', 30)
     shot('5c-battery-saver')
+    with open(f'{OUT}/battery-saver.txt', 'wb') as f:
+        for service in ('jobscheduler', 'netpolicy'):
+            f.write(adb('shell', 'dumpsys', service))
+        f.write(adb('logcat', '-d', '-s', '6AM:*'))
     adb('shell', 'cmd', 'power', 'set-mode', '0')
     adb('shell', 'dumpsys', 'battery', 'reset')
 
