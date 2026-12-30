@@ -21,6 +21,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /** รูปโปรไฟล์วงกลมพร้อมจุดสถานะ เก็บไฟล์ไว้ในแคชเพื่อไม่ต้องโหลดซ้ำ */
 final class Avatars {
@@ -42,10 +43,11 @@ final class Avatars {
         return new File(dir, UUID.nameUUIDFromBytes(m.avatarUrl.getBytes()).toString());
     }
 
-    /** โหลดเฉพาะรูปที่ยังไม่มี และลบรูปเก่าที่ไม่ใช้แล้ว */
-    static void download(Context context, List<Guild.Member> members) {
+    /** โหลดเฉพาะรูปที่ยังไม่มี และลบรูปเก่าที่ไม่ใช้แล้ว คืนค่า true ถ้าได้รูปใหม่ */
+    static synchronized boolean download(Context context, List<Guild.Member> members) {
         File dir = dir(context);
         Set<String> wanted = new HashSet<>();
+        AtomicBoolean added = new AtomicBoolean();
         ExecutorService pool = Executors.newFixedThreadPool(6);
         for (Guild.Member m : members) {
             File f = file(dir, m);
@@ -54,7 +56,7 @@ final class Avatars {
                 File part = new File(dir, f.getName() + ".part");
                 try {
                     Files.write(part.toPath(), Net.get(m.avatarUrl));
-                    part.renameTo(f);
+                    if (part.renameTo(f)) added.set(true);
                 } catch (IOException e) {
                     part.delete(); // ใช้ตัวอักษรแรกของชื่อแทน แล้วลองใหม่รอบหน้า
                 }
@@ -69,6 +71,7 @@ final class Avatars {
         File[] old = dir.listFiles((d, name) -> !name.endsWith(".part") && !wanted.contains(name));
         long weekAgo = System.currentTimeMillis() - 7 * 24 * 3600 * 1000L;
         if (old != null) for (File f : old) if (f.lastModified() < weekAgo) f.delete();
+        return added.get();
     }
 
     private static Bitmap paint(Bitmap source, Guild.Member m, int size) {

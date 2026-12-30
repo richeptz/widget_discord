@@ -16,7 +16,7 @@ def png(name, top, bottom, n=128):
                 + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))
 
 
-def write_data(extra=0, private=False):
+def write_data(extra=0, private=False, slow=''):
     people = [
         dict(username='Mango', status='online', game={'name': 'Path of Exile 2'}, avatar_url=f'{BASE}/a.png', channel_id='101'),
         dict(username='มะลิ', status='idle', avatar_url=f'{BASE}/b.png', channel_id='101'),
@@ -24,7 +24,7 @@ def write_data(extra=0, private=False):
         dict(username='Zed with a very long display name that must not wrap', status='dnd', avatar_url=f'{BASE}/a.png',
              game={'name': 'A game with an extremely long title: Deluxe Edition'}),
         dict(username='TestBot', status='online', avatar_url=f'{BASE}/b.png', channel_id='101'),
-    ] + [dict(username=f'User{i:02}', status='idle', avatar_url=f'{BASE}/{"ab"[i % 2]}.png',
+    ] + [dict(username=f'User{i:02}', status='idle', avatar_url=f'{BASE}/slow-{slow}-{i}.png' if slow else f'{BASE}/{"ab"[i % 2]}.png',
               **({'channel_id': '999'} if private and i == 0 else {})) for i in range(extra)]
     with open(f'{WWW}/widget.json', 'w') as f:
         json.dump(dict(name='6AM', presence_count=len(people), channels=[
@@ -79,7 +79,18 @@ def wait_for(pattern, tries=8):
 png('a.png', (255, 159, 92), (107, 74, 126))
 png('b.png', (92, 108, 214), (61, 214, 140))
 write_data()
-server = subprocess.Popen([sys.executable, '-m', 'http.server', '8000', '-d', WWW],
+# เหมือน http.server แต่ไฟล์ชื่อ slow-* ตอบช้ามาก (จำลองรูปโปรไฟล์ที่โหลดไม่เสร็จสักที)
+SERVER = f'''
+import http.server, time
+class H(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *a): super().__init__(*a, directory={WWW!r})
+    def do_GET(self):
+        if '/slow-' in self.path: time.sleep(20)
+        try: super().do_GET()
+        except OSError: pass
+http.server.ThreadingHTTPServer(('', 8000), H).serve_forever()
+'''
+server = subprocess.Popen([sys.executable, '-c', SERVER],
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
 log, failed = [], []
@@ -152,6 +163,47 @@ try:
     time.sleep(2)
     seen = texts()
     check('collapsed again', has('Mango') and not has('Abbott'))
+
+    # กดรีเฟรชแล้วตัวเลขต้องเปลี่ยนจริง ในสภาพที่เจอบนมือถือจริง
+    def refresh_shows(label, extra, want=None):
+        write_data(extra=extra)
+        check(f'{label}: tap refresh', tap('^รีเฟรช$'))
+        want = want or f'{extra + 5} Online'
+        seen = wait_for(want)
+        check(f'{label}: shows {want}', any(want in t for t in seen), ' | '.join(seen[:4]))
+
+    time.sleep(45)
+    refresh_shows('app idle in background', 10)
+
+    adb('root')
+    time.sleep(3)
+    adb('wait-for-device')
+    write_data(extra=20, slow='x')
+    check('slow pictures: tap refresh', tap('^รีเฟรช$'))
+    time.sleep(4)
+    saved = adb('shell', 'cat', '/data/data/io.github.richeptz.sixam/shared_prefs/widget.xml').decode('utf8', 'replace')
+    check('slow pictures: numbers do not wait', 'slow-x-' in saved, f'{len(saved)} bytes')
+    shot('5b-slow-pictures')
+    time.sleep(12)
+
+    adb('shell', 'dumpsys', 'battery', 'unplug')
+    adb('shell', 'cmd', 'power', 'set-mode', '1')
+    time.sleep(10)
+    log.append('battery saver: ' + adb('shell', 'settings', 'get', 'global', 'low_power').decode().strip())
+    refresh_shows('battery saver', 30)
+    shot('5c-battery-saver')
+    adb('shell', 'cmd', 'power', 'set-mode', '0')
+    adb('shell', 'dumpsys', 'battery', 'reset')
+
+    adb('shell', 'svc', 'wifi', 'disable')
+    adb('shell', 'cmd', 'netpolicy', 'set', 'restrict-background', 'true')
+    time.sleep(15)
+    refresh_shows('data saver', 40, 'โหมดประหยัดข้อมูลบล็อกอยู่')
+    shot('5d-data-saver')
+    adb('shell', 'cmd', 'netpolicy', 'set', 'restrict-background', 'false')
+    adb('shell', 'svc', 'wifi', 'enable')
+    time.sleep(15)
+    refresh_shows('back to normal', 95)
 
     # เน็ตหลุดต้องยังเห็นข้อมูลเดิม และย่อ/ขยายได้โดยไม่ต่อเน็ต
     server.terminate()

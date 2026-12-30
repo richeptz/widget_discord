@@ -9,7 +9,7 @@ import android.content.Context;
 
 /** รีเฟรชเบื้องหลังทุกราว 15 นาที (ถี่สุดที่ Android อนุญาต) */
 public class RefreshJob extends JobService {
-    private static final int ID = 1;
+    private static final int ID = 1, NOW = 2;
 
     static void schedule(Context context) {
         JobScheduler jobs = context.getSystemService(JobScheduler.class);
@@ -20,6 +20,12 @@ public class RefreshJob extends JobService {
                 .build());
     }
 
+    /** รีเฟรชทันทีครั้งเดียว */
+    static void now(Context context) {
+        context.getSystemService(JobScheduler.class).schedule(
+                new JobInfo.Builder(NOW, new ComponentName(context, RefreshJob.class)).setExpedited(true).build());
+    }
+
     static void cancel(Context context) {
         context.getSystemService(JobScheduler.class).cancel(ID);
     }
@@ -28,7 +34,7 @@ public class RefreshJob extends JobService {
     public boolean onStartJob(JobParameters params) {
         new Thread(() -> {
             try {
-                Repo.refresh(getApplicationContext());
+                Repo.refresh(getApplicationContext(), () -> {});
             } finally {
                 jobFinished(params, false);
             }

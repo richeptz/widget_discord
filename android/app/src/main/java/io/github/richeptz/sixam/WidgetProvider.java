@@ -13,7 +13,10 @@ public class WidgetProvider extends AppWidgetProvider {
     public void onReceive(Context context, Intent intent) {
         Context app = context.getApplicationContext();
         if (ACTION_REFRESH.equals(intent.getAction())) {
-            inBackground(() -> Repo.refresh(app));
+            inBackground(() -> {
+                // แตะ widget นับเป็นงานเบื้องหลัง โหมดประหยัดแบตจึงอาจบล็อกเน็ต ให้ลองอีกครั้งผ่านงานด่วนที่ได้รับยกเว้น
+                if (!Repo.refresh(app, () -> {})) RefreshJob.now(app);
+            });
         } else if (ACTION_TOGGLE.equals(intent.getAction())) {
             Widget.setExpanded(app, !Widget.isExpanded(app));
             inBackground(() -> Widget.draw(app));
@@ -28,7 +31,7 @@ public class WidgetProvider extends AppWidgetProvider {
         Context app = context.getApplicationContext();
         Widget.setExpanded(app, false);
         RefreshJob.schedule(app);
-        inBackground(() -> Repo.refresh(app));
+        inBackground(() -> Repo.refresh(app, () -> {}));
     }
 
     @Override

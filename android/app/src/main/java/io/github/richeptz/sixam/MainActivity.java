@@ -43,10 +43,11 @@ public class MainActivity extends Activity {
     private void refresh() {
         show(true);
         new Thread(() -> {
-            Repo.refresh(getApplicationContext());
-            runOnUiThread(() -> {
+            Runnable show = () -> runOnUiThread(() -> {
                 if (!isDestroyed()) show(false);
             });
+            Repo.refresh(getApplicationContext(), show);
+            show.run();
         }).start();
     }
 
