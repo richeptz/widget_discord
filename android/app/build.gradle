@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' version '8.9.2' }
+
+// ใช้ -PapiUrl=... ตอนทดสอบกับข้อมูลจำลองเท่านั้น
+def testUrl = findProperty('apiUrl')
+def apiUrl = testUrl ?: 'https://discord.com/api/guilds/1488832473503891488/widget.json'
+
+android {
+    namespace 'io.github.richeptz.sixam'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'io.github.richeptz.sixam'
+        minSdk 31
+        targetSdk 35
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
+        versionName "1.${versionCode}"
+        buildConfigField 'String', 'API_URL', "\"${apiUrl}\""
+        manifestPlaceholders = [cleartext: testUrl ? 'true' : 'false']
+    }
+    buildFeatures { buildConfig true }
+    buildTypes { release { signingConfig signingConfigs.debug } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
