@@ -163,8 +163,6 @@ try:
 
     # Join ต้องเปิดลิงก์ของห้องที่กดจริง
     for room, channel in (('Heartopia', '101'), ('ห้องนั่งเล่น', '102')):
-        adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
-        time.sleep(2)
         check(f'tap Join {room}', tap(f'^เข้าห้อง {room}$'))
         time.sleep(4)
         opened = adb('logcat', '-d', '-s', '6AM:I').decode('utf8', 'replace')
@@ -173,9 +171,10 @@ try:
         top = adb('shell', 'dumpsys', 'activity', 'activities').decode('utf8', 'replace')
         top = (re.search(r'topResumedActivity=.*', top) or ['?'])[0]
         check('another app came to the front', 'launcher' not in top.lower() and 'sixam' not in top, top[:120])
-    shot('7-join')
-    adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
-    time.sleep(2)
+        shot(f'7-join-{channel}')
+        # กด Home ครั้งเดียว ถ้ากดซ้ำตอนอยู่หน้าจอหลักแล้วจะเลื่อนไปหน้าแรกที่ไม่มี widget
+        adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
+        time.sleep(3)
 except Exception as e:
     check('script', False, repr(e))
 finally:

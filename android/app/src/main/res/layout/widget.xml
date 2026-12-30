@@ -19,7 +19,7 @@
         android:divider="@null"
         android:listSelector="@android:color/transparent"
         android:paddingHorizontal="8dp"
-        android:paddingVertical="5dp"
+        android:paddingVertical="4dp"
         android:scrollbars="none" />
 
     <include layout="@layout/online_bar" />
@@ -33,7 +33,7 @@
         android:divider="@null"
         android:listSelector="@android:color/transparent"
         android:paddingHorizontal="16dp"
-        android:paddingVertical="5dp"
+        android:paddingVertical="4dp"
         android:scrollbars="none"
         android:visibility="gone" />
 </LinearLayout>

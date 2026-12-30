@@ -3,8 +3,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
-    android:minHeight="42dp"
-    android:paddingVertical="3dp">
+    android:minHeight="38dp"
+    android:paddingVertical="2dp">
 
     <ImageView
         android:id="@+id/avatar"

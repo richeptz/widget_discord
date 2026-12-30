@@ -77,7 +77,7 @@ final class Avatars {
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         float r = size / 2f;
 
-        paint.setColor(0xFF2B2E36);
+        paint.setColor(0xFF5865F2);
         canvas.drawCircle(r, r, r, paint);
         if (source != null) {
             BitmapShader shader = new BitmapShader(source, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
@@ -100,9 +100,9 @@ final class Avatars {
         canvas.drawCircle(at, at, dot * 1.45f, paint);
         paint.setXfermode(null);
         paint.setColor(switch (m.status) {
-            case "online" -> 0xFF3DD68C;
-            case "idle" -> 0xFFF7C948;
-            case "dnd" -> 0xFFF2555A;
+            case "online" -> 0xFF23A55A;
+            case "idle" -> 0xFFF0B232;
+            case "dnd" -> 0xFFF23F43;
             default -> 0xFF80848E;
         });
         canvas.drawCircle(at, at, dot, paint);
